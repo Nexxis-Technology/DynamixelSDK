@@ -49,12 +49,12 @@ public:
   /// @param start_address Address of the data for write
   /// @param data_length Length of the data for write
   ////////////////////////////////////////////////////////////////////////////////
-  GroupSyncWrite(PortHandler *port, PacketHandler *ph, uint16_t start_address, uint16_t data_length);
+  GroupSyncWrite(std::shared_ptr<PortHandler> port, PacketHandler *ph, uint16_t start_address, uint16_t data_length);
 
   ////////////////////////////////////////////////////////////////////////////////
   /// @brief The function that calls clearParam function to clear the parameter list for Sync Write
   ////////////////////////////////////////////////////////////////////////////////
-  ~GroupSyncWrite() { clearParam(); }
+  ~GroupSyncWrite() = default;
 
   ////////////////////////////////////////////////////////////////////////////////
   /// @brief The function that adds id, start_address, data_length to the Sync Write list

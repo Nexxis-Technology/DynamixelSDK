@@ -28,15 +28,15 @@
 namespace dynamixel
 {
 
-class WINDECLSPEC GroupFastSyncRead : public GroupSyncRead
+class WINDECLSPEC GroupFastSyncRead final : public GroupSyncRead
 {
 public:
-    GroupFastSyncRead(PortHandler *port, PacketHandler *ph, uint16_t start_address, uint16_t data_length);
-    ~GroupFastSyncRead() { clearParam(); }
+    GroupFastSyncRead(std::shared_ptr<PortHandler> port, PacketHandler *ph, uint16_t start_address, uint16_t data_length);
+    ~GroupFastSyncRead() final = default;
 
-    int txPacket();
-    int rxPacket();
-    int txRxPacket();
+    int txPacket() final;
+    int rxPacket() final;
+    int txRxPacket() final;
 };
 
 }

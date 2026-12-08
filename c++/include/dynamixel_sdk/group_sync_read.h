@@ -36,14 +36,14 @@ namespace dynamixel
 class WINDECLSPEC GroupSyncRead : public GroupHandler
 {
 protected:
-    std::map<uint8_t, uint8_t *> error_list_; // <id, error>
+    std::map<uint8_t, uint8_t> error_list_; // <id, error>
 
     bool last_result_;
 
     uint16_t start_address_;
     uint16_t data_length_;
 
-    void makeParam();
+    virtual void makeParam();
 
 public:
   ////////////////////////////////////////////////////////////////////////////////
@@ -53,12 +53,12 @@ public:
   /// @param start_address Address of the data for read
   /// @param data_length Length of the data for read
   ////////////////////////////////////////////////////////////////////////////////
-  GroupSyncRead(PortHandler *port, PacketHandler *ph, uint16_t start_address, uint16_t data_length);
+  GroupSyncRead(std::shared_ptr<PortHandler> port, PacketHandler *ph, uint16_t start_address, uint16_t data_length);
 
   ////////////////////////////////////////////////////////////////////////////////
   /// @brief The function that calls clearParam function to clear the parameter list for Sync Read
   ////////////////////////////////////////////////////////////////////////////////
-  ~GroupSyncRead() { clearParam(); }
+  virtual ~GroupSyncRead() = default;
 
   ////////////////////////////////////////////////////////////////////////////////
   /// @brief The function that adds id, start_address, data_length to the Sync Read list
@@ -88,7 +88,7 @@ public:
   /// @return   when the protocol1.0 has been used
   /// @return or the other communication results which come from PacketHandler::syncReadTx
   ////////////////////////////////////////////////////////////////////////////////
-  int     txPacket();
+  virtual int     txPacket();
 
   ////////////////////////////////////////////////////////////////////////////////
   /// @brief The function that receives the packet which might be come from the Dynamixel
@@ -99,7 +99,7 @@ public:
   /// @return   when there is packet recieved
   /// @return or the other communication results
   ////////////////////////////////////////////////////////////////////////////////
-  int     rxPacket();
+  virtual int     rxPacket();
 
   ////////////////////////////////////////////////////////////////////////////////
   /// @brief The function that transmits and receives the packet which might be come from the Dynamixel
@@ -111,7 +111,7 @@ public:
   /// @return   when there is packet recieved
   /// @return or the other communication results which come from GroupBulkRead::txPacket or GroupBulkRead::rxPacket
   ////////////////////////////////////////////////////////////////////////////////
-  int     txRxPacket();
+  virtual int     txRxPacket();
 
   ////////////////////////////////////////////////////////////////////////////////
   /// @brief The function that checks whether there are available data which might be received by GroupSyncRead::rxPacket or GroupSyncRead::txRxPacket

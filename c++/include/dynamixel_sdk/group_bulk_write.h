@@ -36,8 +36,11 @@ namespace dynamixel
 class WINDECLSPEC GroupBulkWrite : public GroupHandler
 {
 private:
-  std::map<uint8_t, uint16_t> address_list_;  // <id, start_address>
-  std::map<uint8_t, uint16_t> length_list_;   // <id, data_length>
+  struct WriteParams {
+    uint16_t start_address;
+    uint16_t data_length;
+  };
+  std::map<uint8_t, WriteParams> write_param_list_;  // <id, WriteParams>
 
   uint16_t param_length_;
 
@@ -49,12 +52,12 @@ public:
   /// @param port PortHandler instance
   /// @param ph PacketHandler instance
   ////////////////////////////////////////////////////////////////////////////////
-  GroupBulkWrite(PortHandler *port, PacketHandler *ph);
+  GroupBulkWrite(std::shared_ptr<PortHandler> port, PacketHandler *ph);
 
   ////////////////////////////////////////////////////////////////////////////////
   /// @brief The function that calls clearParam function to clear the parameter list for Bulk Write
   ////////////////////////////////////////////////////////////////////////////////
-  ~GroupBulkWrite() { clearParam(); }
+  ~GroupBulkWrite() = default;
 
   ////////////////////////////////////////////////////////////////////////////////
   /// @brief The function that adds id, start_address, data_length to the Bulk Write list
