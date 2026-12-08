@@ -121,19 +121,30 @@ char *PortHandlerLinux::getPortName()
 // TODO: baud number ??
 bool PortHandlerLinux::setBaudRate(const int baudrate)
 {
+  if(baudrate <= 0)
+  {
+    fprintf(stderr, "[PortHandlerLinux::SetBaudRate] Invalid baud rate: %d\n", baudrate);
+    return false;
+  }
+
   int baud = getCFlagBaud(baudrate);
 
   closePort();
+  baudrate_ = baudrate;
 
   if(baud <= 0)   // custom baudrate
   {
-    setupPort(B38400);
-    baudrate_ = baudrate;
-    return setCustomBaudrate(baudrate);
+    if(!setupPort(B38400))
+      return false;
+    if(!setCustomBaudrate(baudrate))
+    {
+      closePort();
+      return false;
+    }
+    return true;
   }
   else
   {
-    baudrate_ = baudrate;
     return setupPort(baud);
   }
 }
@@ -237,16 +248,22 @@ bool PortHandlerLinux::setupPort(int cflag_baud)
 
   bzero(&newtio, sizeof(newtio)); // clear struct for new port settings
 
-  newtio.c_cflag = cflag_baud | CS8 | CLOCAL | CREAD;
+  newtio.c_cflag = CS8 | CLOCAL | CREAD;
   newtio.c_iflag = IGNPAR;
   newtio.c_oflag      = 0;
   newtio.c_lflag      = 0;
   newtio.c_cc[VTIME]  = 0;
   newtio.c_cc[VMIN]   = 0;
 
-  // clean the buffer and activate the settings for the port
-  tcflush(socket_fd_, TCIFLUSH);
-  tcsetattr(socket_fd_, TCSANOW, &newtio);
+  if(cfsetospeed(&newtio, cflag_baud) != 0 ||
+     cfsetispeed(&newtio, cflag_baud) != 0 ||
+     tcflush(socket_fd_, TCIFLUSH) != 0 ||
+     tcsetattr(socket_fd_, TCSANOW, &newtio) != 0)
+  {
+    perror("[PortHandlerLinux::SetupPort] Failed to configure serial port");
+    closePort();
+    return false;
+  }
 
   tx_time_per_byte = (1000.0 / (double)baudrate_) * 10.0;
   return true;
@@ -256,9 +273,9 @@ bool PortHandlerLinux::setCustomBaudrate(int speed)
 {
   struct termios2 options;
 
-  if (ioctl(socket_fd_, TCGETS2, &options) != 01)
+  if (ioctl(socket_fd_, TCGETS2, &options) == 0)
   {
-    options.c_cflag &= ~CBAUD;
+    options.c_cflag &= ~(CBAUD | CIBAUD);
     options.c_cflag |= BOTHER;
     options.c_ispeed = speed;
     options.c_ospeed = speed;
